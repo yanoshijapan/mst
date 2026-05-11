@@ -191,50 +191,48 @@
                     document.body.removeChild(script);
                     resolve(data);
                 };
-    
+
                 const script = document.createElement('script');
                 script.src = `${GAS_URL}?${params}&callback=${callbackName}`;
                 script.onerror = reject;
                 document.body.appendChild(script);
             });
         }
-    
+
         async function handleLogin() {
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
             const msg = document.getElementById('loginMsg');
-    
-            msg.innerText = "Memvalidasi kredensial...";
+
+            msg.innerText = "Tunggu Sebentar...";
             
             try {
                 const res = await callApiJSONP(`action=login&email=${email}&password=${password}`);
                 if(res.success) {
-                    // MENGGUNAKAN LOCAL STORAGE AGAR SESI PERMANEN
-                    localStorage.setItem('db_token', res.token);
+                    sessionStorage.setItem('db_token', res.token);
                     showDashboard();
                 } else {
                     msg.innerText = res.message;
                 }
             } catch (e) {
-                msg.innerText = "Koneksi gagal. Periksa URL Apps Script.";
+                msg.innerText = "Koneksi gagal.";
             }
         }
-    
+
         async function loadDashboardData() {
             const sheet = document.getElementById('sheetSelector').value;
-            // MEMANGGIL TOKEN DARI LOCAL STORAGE
-            const token = localStorage.getItem('db_token');
+            const token = sessionStorage.getItem('db_token');
             const tHead = document.getElementById('tableHeader');
             const tBody = document.getElementById('tableBody');
             const loader = document.getElementById('loaderOverlay');
             const searchInput = document.getElementById('searchInput');
-    
+
             if(!token) return logout();
-    
+
             // Reset search input & tampilkan loader
             searchInput.value = '';
             loader.style.display = 'flex';
-    
+
             try {
                 const res = await callApiJSONP(`sheet=${sheet}&token=${token}`);
                 if(res.success && res.data.length > 0) {
@@ -243,28 +241,13 @@
                     let hHtml = '<tr>';
                     headers.forEach(h => hHtml += `<th>${h}</th>`);
                     tHead.innerHTML = hHtml + '</tr>';
-    
+
                     // Ekstrak Data Baris
                     let rowsData = res.data.slice(1);
                     
-                    // Balik urutan bawaan terlebih dahulu
+                    // Mengurutkan data agar yang paling baru (di bagian bawah spreadsheet) tampil paling atas
                     rowsData.reverse();
-    
-                    // Cari indeks kolom yang berhubungan dengan tanggal
-                    let dateColIndex = headers.findIndex(h => /tanggal|date/i.test(h));
-                    
-                    // Urutkan spesifik berdasarkan bagian tanggal (Paling Baru ke Paling Lama)
-                    if (dateColIndex !== -1) {
-                        rowsData.sort((a, b) => {
-                            let dateA = new Date(a[dateColIndex]);
-                            let dateB = new Date(b[dateColIndex]);
-                            if (!isNaN(dateA.getTime()) && !isNaN(dateB.getTime())) {
-                                return dateB - dateA;
-                            }
-                            return 0;
-                        });
-                    }
-    
+
                     // Render Data ke Tabel
                     let bHtml = '';
                     rowsData.forEach(row => {
@@ -282,33 +265,33 @@
                 loader.style.display = 'none';
             }
         }
-    
+
         // Fitur Live Search
         function filterTable() {
             const filterText = document.getElementById('searchInput').value.toLowerCase();
             const trs = document.querySelectorAll('#tableBody tr');
-    
+
             trs.forEach(tr => {
+                // Mengambil seluruh teks di dalam satu baris (semua kolom)
                 const rowText = tr.textContent.toLowerCase();
+                // Jika teks pencarian cocok, tampilkan baris. Jika tidak, sembunyikan.
                 tr.style.display = rowText.includes(filterText) ? '' : 'none';
             });
         }
-    
+
         function showDashboard() {
             document.getElementById('loginOverlay').style.display = 'none';
             document.getElementById('dashboardContent').style.display = 'block';
             loadDashboardData();
         }
-    
+
         function logout() {
-            // MENGHAPUS TOKEN DARI LOCAL STORAGE SAAT LOGOUT
-            localStorage.removeItem('db_token');
+            sessionStorage.clear();
             location.reload();
         }
-    
+
         window.onload = () => {
-            // CEK LOGIN OTOMATIS DARI LOCAL STORAGE
-            if(localStorage.getItem('db_token')) showDashboard();
+            if(sessionStorage.getItem('db_token')) showDashboard();
         };
     </script>
 </body>
