@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #ffffff;
+            --primary-blue: #0056b3;
+            --accent-orange: #ff7043;
+            --text-dark: #2c3e50;
+            --gray-light: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0; background-color: var(--gray-light); color: var(--text-dark);
+        }
+
+        /* Login Styling */
+        #loginOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-main); display: flex; justify-content: center; align-items: center; z-index: 9999;
+        }
+
+        .login-card {
+            width: 90%; max-width: 350px; padding: 30px;
+            background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center; border-top: 5px solid var(--accent-orange);
+        }
+
+        .login-card h2 { color: var(--primary-blue); margin-bottom: 25px; }
+
+        .login-card input {
+            width: 100%; padding: 12px; margin: 10px 0; box-sizing: border-box;
+            border: 1px solid #ddd; border-radius: 6px; font-family: 'Montserrat';
+        }
+
+        .login-card button {
+            width: 100%; padding: 12px; margin-top: 15px; border: none;
+            background: var(--primary-blue); color: white; font-weight: bold;
+            border-radius: 6px; cursor: pointer; transition: 0.3s;
+        }
+
+        .login-card button:hover { background: var(--accent-orange); }
+
+        /* Dashboard Styling (Sesuai permintaan sebelumnya) */
+        .top-header {
+            position: sticky; top: 0; background: var(--bg-main); padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-bottom: 3px solid var(--accent-orange); z-index: 1000;
+        }
+
+        .table-wrapper {
+            margin: 15px; background: white; border-radius: 8px; overflow: auto;
+            max-height: calc(100vh - 120px);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { 
+            position: sticky; top: 0; background: var(--primary-blue); color: white;
+            padding: 12px; text-align: left; font-size: 0.9rem; z-index: 10;
+        }
+        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; word-wrap: break-word; }
+
+        @media (max-width: 600px) {
+            .top-header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginOverlay">
+        <div class="login-card">
+            <h2>Sign In</h2>
+            <input type="email" id="email" placeholder="Email">
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="handleLogin()">Masuk Dashboard</button>
+            <p id="loginMsg" style="color: red; font-size: 0.8rem; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <div id="dashboardContent" style="display:none;">
+        <header class="top-header">
+            <h1 style="font-size: 1.1rem; margin:0;">Command Hub</h1>
+            <select id="sheetSelector" onchange="loadDashboardData()" style="padding: 8px; border-radius: 5px; border: 2px solid var(--primary-blue);">
+                <option value="Japan-Indo">Japan-Indo</option>
+                <option value="Indo-Japan">Indo-Japan</option>
+            </select>
+            <button onclick="logout()" style="background:none; border:none; color:red; cursor:pointer;">Logout</button>
+        </header>
+
+        <div class="table-wrapper">
+            <table id="mainTable">
+                <thead id="tableHeader"></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzxIm6O5ggma9VHbtqF3sHOg1DAN-H744274aK2J-7GSqoBhnXqr3AYXHPz590Oz08/exec';
+
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('loginMsg');
+
+            msg.innerText = "Mencoba masuk...";
+
+            try {
+                const resp = await fetch(`${GAS_WEBAPP_URL}?action=login&email=${email}&password=${password}`);
+                const res = await resp.json();
+
+                if(res.success) {
+                    sessionStorage.setItem('db_token', res.token);
+                    showDashboard();
+                } else {
+                    msg.innerText = res.message;
+                }
+            } catch (e) {
+                msg.innerText = "Koneksi gagal.";
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'block';
+            loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            const sheet = document.getElementById('sheetSelector').value;
+            const token = sessionStorage.getItem('db_token');
+            const tHead = document.getElementById('tableHeader');
+            const tBody = document.getElementById('tableBody');
+
+            if(!token) return logout();
+
+            try {
+                const resp = await fetch(`${GAS_WEBAPP_URL}?sheet=${sheet}&token=${token}`);
+                const res = await resp.json();
+
+                if(res.success) {
+                    let hHtml = '<tr>';
+                    res.data[0].forEach(h => hHtml += `<th>${h}</th>`);
+                    tHead.innerHTML = hHtml + '</tr>';
+
+                    let bHtml = '';
+                    for(let i=1; i<res.data.length; i++){
+                        bHtml += '<tr>';
+                        res.data[i].forEach(cell => bHtml += `<td>${cell}</td>`);
+                        bHtml += '</tr>';
+                    }
+                    tBody.innerHTML = bHtml;
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        // Cek jika sudah login sebelumnya
+        window.onload = () => {
+            if(sessionStorage.getItem('db_token')) showDashboard();
+        };
+    </script>
+</body>
+</html>
