@@ -4,19 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Master</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-main: #ffffff;
             --primary-blue: #0056b3;
+            --primary-blue-hover: #004494;
             --accent-orange: #ff7043;
             --text-dark: #2c3e50;
             --gray-light: #f4f7f6;
+            --border-color: #e2e8f0;
         }
 
         body {
             font-family: 'Montserrat', sans-serif;
-            margin: 0; background-color: var(--gray-light); color: var(--text-dark);
+            margin: 0; 
+            background-color: var(--gray-light); 
+            color: var(--text-dark);
         }
 
         /* Login Styling */
@@ -26,47 +30,109 @@
         }
 
         .login-card {
-            width: 90%; max-width: 350px; padding: 30px;
-            background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            text-align: center; border-top: 5px solid var(--accent-orange);
+            width: 90%; max-width: 350px; padding: 40px 30px;
+            background: white; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            text-align: center; border-top: 6px solid var(--accent-orange);
         }
 
-        .login-card h2 { color: var(--primary-blue); margin-bottom: 25px; }
+        .login-card h2 { color: var(--primary-blue); margin-bottom: 25px; font-weight: 700; }
 
         .login-card input {
-            width: 100%; padding: 12px; margin: 10px 0; box-sizing: border-box;
-            border: 1px solid #ddd; border-radius: 6px; font-family: 'Montserrat';
+            width: 100%; padding: 14px; margin: 10px 0; box-sizing: border-box;
+            border: 2px solid var(--border-color); border-radius: 8px; font-family: 'Montserrat';
+            transition: all 0.3s ease; outline: none;
         }
+        .login-card input:focus { border-color: var(--primary-blue); }
 
         .login-card button {
-            width: 100%; padding: 12px; margin-top: 15px; border: none;
-            background: var(--primary-blue); color: white; font-weight: bold;
-            border-radius: 6px; cursor: pointer; transition: 0.3s;
+            width: 100%; padding: 14px; margin-top: 20px; border: none;
+            background: var(--primary-blue); color: white; font-weight: 600; font-size: 1rem;
+            border-radius: 8px; cursor: pointer; transition: all 0.3s ease;
         }
 
-        .login-card button:hover { background: var(--accent-orange); }
+        .login-card button:hover { background: var(--accent-orange); transform: translateY(-2px); }
 
-        /* Dashboard Styling (Sesuai permintaan sebelumnya) */
+        /* Dashboard Header */
         .top-header {
-            position: sticky; top: 0; background: var(--bg-main); padding: 15px 20px;
-            display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-bottom: 3px solid var(--accent-orange); z-index: 1000;
+            position: sticky; top: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-bottom: 3px solid var(--accent-orange); z-index: 1000;
         }
+
+        .header-left h1 { font-size: 1.3rem; margin: 0; color: var(--primary-blue); font-weight: 700; }
+
+        .header-controls {
+            display: flex; gap: 15px; align-items: center; flex-wrap: wrap;
+        }
+
+        .search-box {
+            padding: 10px 15px; border: 2px solid var(--border-color); border-radius: 8px;
+            font-family: 'Montserrat'; outline: none; transition: 0.3s; width: 200px;
+        }
+        .search-box:focus { border-color: var(--primary-blue); width: 250px; }
+
+        .sheet-select {
+            padding: 10px 15px; border: 2px solid var(--primary-blue); border-radius: 8px;
+            font-family: 'Montserrat'; font-weight: 600; color: var(--primary-blue);
+            background: white; cursor: pointer; outline: none;
+        }
+
+        .btn-logout {
+            padding: 10px 15px; background: #ffebee; color: #d32f2f; border: none;
+            border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s;
+        }
+        .btn-logout:hover { background: #ffcdd2; }
+
+        /* Table Area */
+        .table-container { position: relative; margin: 20px; }
 
         .table-wrapper {
-            margin: 15px; background: white; border-radius: 8px; overflow: auto;
-            max-height: calc(100vh - 120px);
+            background: white; border-radius: 12px; overflow: auto;
+            max-height: calc(100vh - 140px); box-shadow: 0 10px 30px rgba(0,0,0,0.05);
         }
 
         table { width: 100%; border-collapse: collapse; }
         th { 
             position: sticky; top: 0; background: var(--primary-blue); color: white;
-            padding: 12px; text-align: left; font-size: 0.9rem; z-index: 10;
+            padding: 16px; text-align: left; font-size: 0.95rem; font-weight: 600; z-index: 10;
+            white-space: nowrap;
         }
-        td { padding: 12px; border-bottom: 1px solid #eee; font-size: 0.85rem; word-wrap: break-word; }
+        td { 
+            padding: 14px 16px; border-bottom: 1px solid var(--border-color); 
+            font-size: 0.9rem; color: #4a5568; 
+            /* Auto wrap text panjang seperti nomor resi */
+            word-wrap: break-word; white-space: normal; 
+        }
+        
+        tbody tr { transition: background 0.2s; }
+        tbody tr:hover { background-color: #f8fafc; }
 
-        @media (max-width: 600px) {
-            .top-header { flex-direction: column; gap: 10px; }
+        /* Modern Loading Screen */
+        .loader-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; flex-direction: column;
+            border-radius: 12px; z-index: 50;
+        }
+        
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid var(--border-color);
+            border-top: 5px solid var(--accent-orange); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 15px;
+        }
+
+        .loader-overlay p { color: var(--primary-blue); font-weight: 600; margin: 0; }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .top-header { flex-direction: column; align-items: flex-start; gap: 15px; padding: 15px; }
+            .header-controls { width: 100%; justify-content: space-between; gap: 10px; }
+            .search-box { width: 100%; flex-grow: 1; }
+            .search-box:focus { width: 100%; }
+            .table-container { margin: 10px; }
+            .table-wrapper { max-height: calc(100vh - 200px); }
         }
     </style>
 </head>
@@ -74,116 +140,159 @@
 
     <div id="loginOverlay">
         <div class="login-card">
-            <h2>Sign In</h2>
-            <input type="email" id="email" placeholder="Email">
+            <h2>Log In</h2>
+            <input type="email" id="email" placeholder="Email Terdaftar">
             <input type="password" id="password" placeholder="Password">
-            <button onclick="handleLogin()">Masuk Dashboard</button>
-            <p id="loginMsg" style="color: red; font-size: 0.8rem; margin-top: 10px;"></p>
+            <button onclick="handleLogin()">Masuk</button>
+            <p id="loginMsg" style="color: #e53e3e; font-size: 0.85rem; margin-top: 15px; font-weight: 500;"></p>
         </div>
     </div>
 
     <div id="dashboardContent" style="display:none;">
         <header class="top-header">
-            <h1 style="font-size: 1.1rem; margin:0;">Command Hub</h1>
-            <select id="sheetSelector" onchange="loadDashboardData()" style="padding: 8px; border-radius: 5px; border: 2px solid var(--primary-blue);">
-                <option value="Japan-Indo">Japan-Indo</option>
-                <option value="Indo-Japan">Indo-Japan</option>
-            </select>
-            <button onclick="logout()" style="background:none; border:none; color:red; cursor:pointer;">Logout</button>
+            <div class="header-left">
+                <h1>Master Data</h1>
+            </div>
+            <div class="header-controls">
+                <input type="text" id="searchInput" class="search-box" placeholder="Cari Kata Kunci" onkeyup="filterTable()">
+                
+                <select id="sheetSelector" class="sheet-select" onchange="loadDashboardData()">
+                    <option value="Japan-Indo">Japan-Indo</option>
+                    <option value="Indo-Japan">Indo-Japan</option>
+                </select>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
         </header>
 
-        <div class="table-wrapper">
-            <table id="mainTable">
-                <thead id="tableHeader"></thead>
-                <tbody id="tableBody"></tbody>
-            </table>
+        <div class="table-container">
+            <div id="loaderOverlay" class="loader-overlay">
+                <div class="spinner"></div>
+                <p>Mengambil Data...</p>
+            </div>
+
+            <div class="table-wrapper">
+                <table id="mainTable">
+                    <thead id="tableHeader"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 
     <script>
-        const GAS_URL = 'https://script.google.com/macros/s/AKfycbzxIm6O5ggma9VHbtqF3sHOg1DAN-H744274aK2J-7GSqoBhnXqr3AYXHPz590Oz08/exec'; // Pastikan berakhiran /exec
+        // GANTI STRING DI BAWAH INI DENGAN URL WEB APP ANDA
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbzxIm6O5ggma9VHbtqF3sHOg1DAN-H744274aK2J-7GSqoBhnXqr3AYXHPz590Oz08/exec'; 
 
-				// Fungsi pembantu untuk memanggil API secara JSONP (CORS-Proof)
-				function callApiJSONP(params) {
-						return new Promise((resolve, reject) => {
-								const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
-								window[callbackName] = (data) => {
-										delete window[callbackName];
-										document.body.removeChild(script);
-										resolve(data);
-								};
+        function callApiJSONP(params) {
+            return new Promise((resolve, reject) => {
+                const callbackName = 'jsonp_callback_' + Math.round(100000 * Math.random());
+                window[callbackName] = (data) => {
+                    delete window[callbackName];
+                    document.body.removeChild(script);
+                    resolve(data);
+                };
 
-								const script = document.createElement('script');
-								script.src = `${GAS_URL}?${params}&callback=${callbackName}`;
-								script.onerror = reject;
-								document.body.appendChild(script);
-						});
-				}
+                const script = document.createElement('script');
+                script.src = `${GAS_URL}?${params}&callback=${callbackName}`;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
 
-				async function handleLogin() {
-						const email = document.getElementById('email').value;
-						const password = document.getElementById('password').value;
-						const msg = document.getElementById('loginMsg');
+        async function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const msg = document.getElementById('loginMsg');
 
-						msg.innerText = "Memvalidasi...";
-						
-						try {
-								const res = await callApiJSONP(`action=login&email=${email}&password=${password}`);
-								if(res.success) {
-										sessionStorage.setItem('db_token', res.token);
-										showDashboard();
-								} else {
-										msg.innerText = res.message;
-								}
-						} catch (e) {
-								msg.innerText = "Error: Pastikan URL Apps Script benar.";
-						}
-				}
+            msg.innerText = "Tunggu Sebentar...";
+            
+            try {
+                const res = await callApiJSONP(`action=login&email=${email}&password=${password}`);
+                if(res.success) {
+                    sessionStorage.setItem('db_token', res.token);
+                    showDashboard();
+                } else {
+                    msg.innerText = res.message;
+                }
+            } catch (e) {
+                msg.innerText = "Koneksi gagal.";
+            }
+        }
 
-				async function loadDashboardData() {
-						const sheet = document.getElementById('sheetSelector').value;
-						const token = sessionStorage.getItem('db_token');
-						const tHead = document.getElementById('tableHeader');
-						const tBody = document.getElementById('tableBody');
+        async function loadDashboardData() {
+            const sheet = document.getElementById('sheetSelector').value;
+            const token = sessionStorage.getItem('db_token');
+            const tHead = document.getElementById('tableHeader');
+            const tBody = document.getElementById('tableBody');
+            const loader = document.getElementById('loaderOverlay');
+            const searchInput = document.getElementById('searchInput');
 
-						if(!token) return logout();
+            if(!token) return logout();
 
-						try {
-								const res = await callApiJSONP(`sheet=${sheet}&token=${token}`);
-								if(res.success) {
-										// Render Header
-										let hHtml = '<tr>';
-										res.data[0].forEach(h => hHtml += `<th>${h}</th>`);
-										tHead.innerHTML = hHtml + '</tr>';
+            // Reset search input & tampilkan loader
+            searchInput.value = '';
+            loader.style.display = 'flex';
 
-										// Render Body
-										let bHtml = '';
-										for(let i=1; i<res.data.length; i++){
-												bHtml += '<tr>';
-												res.data[i].forEach(cell => bHtml += `<td>${cell}</td>`);
-												bHtml += '</tr>';
-										}
-										tBody.innerHTML = bHtml;
-								}
-						} catch (e) {
-								console.error("Gagal load data:", e);
-						}
-				}
+            try {
+                const res = await callApiJSONP(`sheet=${sheet}&token=${token}`);
+                if(res.success && res.data.length > 0) {
+                    // Ekstrak Header
+                    const headers = res.data[0];
+                    let hHtml = '<tr>';
+                    headers.forEach(h => hHtml += `<th>${h}</th>`);
+                    tHead.innerHTML = hHtml + '</tr>';
 
-				function showDashboard() {
-						document.getElementById('loginOverlay').style.display = 'none';
-						document.getElementById('dashboardContent').style.display = 'block';
-						loadDashboardData();
-				}
+                    // Ekstrak Data Baris
+                    let rowsData = res.data.slice(1);
+                    
+                    // Mengurutkan data agar yang paling baru (di bagian bawah spreadsheet) tampil paling atas
+                    rowsData.reverse();
 
-				function logout() {
-						sessionStorage.clear();
-						location.reload();
-				}
+                    // Render Data ke Tabel
+                    let bHtml = '';
+                    rowsData.forEach(row => {
+                        bHtml += '<tr>';
+                        row.forEach(cell => bHtml += `<td>${cell}</td>`);
+                        bHtml += '</tr>';
+                    });
+                    tBody.innerHTML = bHtml;
+                }
+            } catch (e) {
+                console.error("Gagal load data:", e);
+                alert("Terjadi kesalahan saat memuat data.");
+            } finally {
+                // Sembunyikan loader setelah data selesai dimuat
+                loader.style.display = 'none';
+            }
+        }
 
-				window.onload = () => {
-						if(sessionStorage.getItem('db_token')) showDashboard();
-				};
+        // Fitur Live Search
+        function filterTable() {
+            const filterText = document.getElementById('searchInput').value.toLowerCase();
+            const trs = document.querySelectorAll('#tableBody tr');
+
+            trs.forEach(tr => {
+                // Mengambil seluruh teks di dalam satu baris (semua kolom)
+                const rowText = tr.textContent.toLowerCase();
+                // Jika teks pencarian cocok, tampilkan baris. Jika tidak, sembunyikan.
+                tr.style.display = rowText.includes(filterText) ? '' : 'none';
+            });
+        }
+
+        function showDashboard() {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'block';
+            loadDashboardData();
+        }
+
+        function logout() {
+            sessionStorage.clear();
+            location.reload();
+        }
+
+        window.onload = () => {
+            if(sessionStorage.getItem('db_token')) showDashboard();
+        };
     </script>
 </body>
 </html>
